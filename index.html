@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>HAKSA</title>
+
+<style>
+body{
+    margin:0;
+    font-family: Arial;
+    direction: rtl;
+    color:white;
+    text-align:center;
+    background: linear-gradient(rgba(5,10,30,0.85), rgba(5,10,30,0.85)),
+    url("https://images.unsplash.com/photo-1515879218367-8466d910aaa4");
+    background-size: cover;
+}
+
+.container{
+    margin-top:5%;
+    padding:40px;
+}
+
+h1{ font-size:45px; }
+
+#question{ font-size:36px; margin-bottom:20px; }
+
+button{
+    display:block;
+    margin:15px auto;
+    padding:18px;
+    width:80%;
+    font-size:22px;
+    border:none;
+    border-radius:15px;
+    cursor:pointer;
+}
+
+.correct{ background:green !important; }
+.wrong{ background:red !important; }
+
+#result{ font-size:26px; margin-top:10px; }
+#score{ font-size:22px; }
+#counter{ font-size:20px; margin-bottom:10px; }
+</style>
+</head>
+
+<body>
+
+<h1>💻 HAKSA</h1>
+
+<div class="container">
+<p id="counter"></p>
+<h2 id="question"></h2>
+<div id="options"></div>
+<p id="result"></p>
+<p id="score">النقاط: 0</p>
+</div>
+
+<script>
+
+let score = 0;
+let index = 0;
+let waiting = false;
+
+/* ===== بنك أسئلة كبير ===== */
+let questionBank = [
+
+/* ===== أساسيات الحاسب ===== */
+{q:"CPU مسؤول عن",options:["تنفيذ الأوامر","تخزين البيانات","عرض الصور","الاتصال"],answer:0},
+{q:"RAM تستخدم لـ",options:["تخزين مؤقت","تخزين دائم","عرض الشاشة","الصوت"],answer:0},
+{q:"ROM تعني",options:["ذاكرة قراءة فقط","ذاكرة مؤقتة","قرص صلب","معالج"],answer:0},
+{q:"SSD يتميز بـ",options:["سرعة عالية","بطء","حجم فقط","حرارة"],answer:0},
+{q:"HDD أبطأ من SSD",options:["صح","خطأ"],answer:0},
+{q:"GPU مسؤول عن",options:["الرسوميات","الصوت","التخزين","الطباعة"],answer:0},
+{q:"Motherboard هي",options:["اللوحة الأم","المعالج","الهارد","الشاشة"],answer:0},
+{q:"مزود الطاقة يسمى",options:["Power Supply","RAM","CPU","SSD"],answer:0},
+{q:"وحدة الإدخال مثال",options:["لوحة المفاتيح","الشاشة","السماعات","الطابعة"],answer:0},
+{q:"وحدة الإخراج مثال",options:["الشاشة","الكيبورد","الفأرة","الميكروفون"],answer:0},
+
+/* ===== تجميع الحاسب ===== */
+{q:"المعجون الحراري يستخدم لـ",options:["تبريد المعالج","تنظيف الشاشة","توصيل الكهرباء","التخزين"],answer:0},
+{q:"كرت الشاشة يركب في",options:["PCIe","USB","HDMI","SATA"],answer:0},
+{q:"الهارد يتصل عبر",options:["SATA","VGA","LAN","PSU"],answer:0},
+{q:"BIOS يستخدم لـ",options:["إعدادات الجهاز","الألعاب","الإنترنت","البرمجة"],answer:0},
+{q:"الكيس هو",options:["صندوق الحاسب","برنامج","معالج","شاشة"],answer:0},
+{q:"RAM تركب في",options:["Slots","USB","PCI","SATA"],answer:0},
+{q:"تبريد مائي يستخدم لـ",options:["تقليل الحرارة","زيادة الصوت","التخزين","الطباعة"],answer:0},
+{q:"كابل HDMI يستخدم لـ",options:["الصورة والصوت","الكهرباء","الإنترنت","التخزين"],answer:0},
+{q:"USB يستخدم لـ",options:["توصيل الأجهزة","التبريد","الطاقة فقط","الشبكة"],answer:0},
+{q:"Overclock يعني",options:["زيادة سرعة المعالج","إيقاف الجهاز","تنظيف الجهاز","إعادة التشغيل"],answer:0},
+
+/* ===== الشبكات ===== */
+{q:"IP هو",options:["عنوان جهاز","برنامج","ملف","كود"],answer:0},
+{q:"DNS وظيفته",options:["تحويل اسم الموقع إلى IP","حذف الملفات","التشفير","التخزين"],answer:0},
+{q:"Router يستخدم لـ",options:["توزيع الإنترنت","التخزين","الطباعة","البرمجة"],answer:0},
+{q:"Switch يستخدم لـ",options:["ربط الأجهزة","التشفير","الحذف","التصميم"],answer:0},
+{q:"Ping يستخدم لـ",options:["اختبار الاتصال","التخزين","التشفير","الطباعة"],answer:0},
+{q:"LAN تعني",options:["شبكة محلية","شبكة عالمية","برنامج","جهاز"],answer:0},
+{q:"WAN تعني",options:["شبكة واسعة","شبكة منزلية","كود","ملف"],answer:0},
+{q:"WiFi نوع من",options:["شبكة لاسلكية","قرص","معالج","نظام"],answer:0},
+{q:"MAC Address هو",options:["عنوان فريد للجهاز","برنامج","كود","ملف"],answer:0},
+{q:"Bandwidth يعني",options:["سرعة الشبكة","حجم الشاشة","التخزين","المعالج"],answer:0},
+
+/* ===== الأمن السيبراني ===== */
+{q:"Phishing هو",options:["تصيد إلكتروني","برنامج","شبكة","جهاز"],answer:0},
+{q:"Malware يعني",options:["برمجيات خبيثة","برنامج عادي","موقع","كود"],answer:0},
+{q:"Firewall وظيفته",options:["حماية الشبكة","التخزين","التصميم","الطباعة"],answer:0},
+{q:"Password قوي يحتوي",options:["حروف وأرقام ورموز","أرقام فقط","اسمك","123456"],answer:0},
+{q:"2FA يعني",options:["تحقق بخطوتين","تشفير","برنامج","شبكة"],answer:0},
+{q:"VPN يستخدم لـ",options:["تأمين الاتصال","الألعاب","التخزين","الحذف"],answer:0},
+{q:"HTTPS يعني",options:["اتصال آمن","موقع عادي","كود","ملف"],answer:0},
+{q:"Brute Force هو",options:["تخمين كلمات المرور","حذف البيانات","تصميم","برمجة"],answer:0},
+{q:"Antivirus يستخدم لـ",options:["حماية الجهاز","تسريع الإنترنت","التصميم","البرمجة"],answer:0},
+{q:"Encryption يعني",options:["تشفير","حذف","نسخ","لصق"],answer:0},
+
+/* ===== الذكاء الاصطناعي ===== */
+{q:"AI يعني",options:["ذكاء اصطناعي","شبكة","جهاز","كود"],answer:0},
+{q:"Machine Learning هو",options:["تعلم الآلة","برنامج بسيط","ملف","شبكة"],answer:0},
+{q:"Data هي",options:["بيانات","جهاز","برنامج","قرص"],answer:0},
+{q:"Model هو",options:["نموذج","كود ثابت","ملف","قرص"],answer:0},
+{q:"Training يعني",options:["تدريب النموذج","حذف البيانات","التخزين","التشفير"],answer:0},
+{q:"AI يستخدم في",options:["التوصيات","فقط الألعاب","فقط الشبكات","لا شيء"],answer:0},
+{q:"Chatbot هو",options:["روبوت محادثة","برنامج رسم","لعبة","نظام"],answer:0},
+{q:"Vision AI يستخدم لـ",options:["التعرف على الصور","الصوت","الشبكة","التخزين"],answer:0},
+{q:"NLP يعني",options:["معالجة اللغة الطبيعية","شبكة","كود","جهاز"],answer:0},
+{q:"Dataset هو",options:["مجموعة بيانات","برنامج","جهاز","ملف"],answer:0},
+
+/* ===== البرمجة ===== */
+{q:"Variable يعني",options:["متغير","ثابت","جهاز","شبكة"],answer:0},
+{q:"Function هي",options:["دالة","ملف","جهاز","نظام"],answer:0},
+{q:"Loop تستخدم لـ",options:["التكرار","التخزين","الحذف","العرض"],answer:0},
+{q:"if تستخدم لـ",options:["شرط","تكرار","حذف","عرض"],answer:0},
+{q:"Syntax Error هو",options:["خطأ في الكود","فيروس","ملف","شبكة"],answer:0},
+{q:"Debug يعني",options:["إصلاح الأخطاء","حذف الكود","تشفير","تصميم"],answer:0},
+{q:"Array هي",options:["مصفوفة","دالة","ملف","نظام"],answer:0},
+{q:"String يعني",options:["نص","رقم","ملف","كود"],answer:0},
+{q:"Boolean يحتوي",options:["true/false","أرقام","حروف","ملفات"],answer:0},
+{q:"IDE هو",options:["بيئة تطوير","جهاز","كود","شبكة"],answer:0},
+
+/* ===== صح وخطأ ===== */
+{q:"CPU هو المعالج",options:["صح","خطأ"],answer:0},
+{q:"RAM تخزين دائم",options:["صح","خطأ"],answer:1},
+{q:"Firewall يحمي الشبكة",options:["صح","خطأ"],answer:0},
+{q:"Phishing آمن",options:["صح","خطأ"],answer:1},
+{q:"VPN يزيد الأمان",options:["صح","خطأ"],answer:0},
+{q:"HTTP آمن أكثر من HTTPS",options:["صح","خطأ"],answer:1},
+{q:"Loop للتكرار",options:["صح","خطأ"],answer:0},
+{q:"if للتكرار",options:["صح","خطأ"],answer:1},
+{q:"SSD أبطأ من HDD",options:["صح","خطأ"],answer:1},
+{q:"Switch يربط الأجهزة",options:["صح","خطأ"],answer:0}
+
+];
+/* ===== خلط ===== */
+function shuffle(arr){
+    for(let i=arr.length-1;i>0;i--){
+        let j = Math.floor(Math.random() * (i + 1));
+        [arr[i],arr[j]] = [arr[j],arr[i]];
+    }
+}
+
+/* اختيار 25 سؤال عشوائي */
+shuffle(questionBank);
+let quiz = questionBank.slice(0,25);
+
+/* ===== عرض السؤال ===== */
+function loadQuestion(){
+
+    if(index >= quiz.length){
+        let percent = Math.round((score/(quiz.length*10))*100);
+
+        document.getElementById("question").innerHTML="🎉 انتهت اللعبة!";
+        document.getElementById("options").innerHTML =
+            `<button onclick="location.reload()">🔁 إعادة المحاولة</button>`;
+
+        document.getElementById("result").innerHTML =
+            "نتيجتك: "+score+" ("+percent+"%)";
+
+        document.getElementById("counter").innerHTML="";
+        return;
+    }
+
+    let q = quiz[index];
+
+    document.getElementById("counter").innerHTML =
+        "السؤال "+(index+1)+" / 25";
+
+    document.getElementById("question").innerHTML = q.q;
+
+    let html = "";
+
+    if(q.options.length === 2){
+        html = `
+            <button onclick="check(0,this)">صح</button>
+            <button onclick="check(1,this)">خطأ</button>
+        `;
+        q.shuffledAnswer = q.answer;
+    } else {
+
+        let temp = q.options.map((opt,i)=>({
+            text: opt,
+            isCorrect: i === q.answer
+        }));
+
+        shuffle(temp);
+
+        q.shuffledAnswer = temp.findIndex(o => o.isCorrect);
+
+        temp.forEach((opt,i)=>{
+            html += `<button onclick="check(${i},this)">${opt.text}</button>`;
+        });
+    }
+
+    document.getElementById("options").innerHTML = html;
+    document.getElementById("result").innerHTML="";
+}
+
+/* ===== تحقق ===== */
+function check(i,btn){
+    if(waiting) return;
+    waiting = true;
+
+    let q = quiz[index];
+    let buttons = document.querySelectorAll("#options button");
+
+    buttons.forEach(b => b.disabled = true);
+
+    let correct = q.shuffledAnswer;
+
+    if(i === correct){
+        score += 10;
+        btn.classList.add("correct");
+        document.getElementById("result").innerHTML="✅ صحيح";
+    } else {
+        btn.classList.add("wrong");
+        buttons[correct].classList.add("correct");
+        document.getElementById("result").innerHTML="❌ خطأ";
+    }
+
+    document.getElementById("score").innerHTML="النقاط: "+score;
+
+    index++;
+
+    setTimeout(()=>{
+        waiting = false;
+        loadQuestion();
+    },1500);
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
